@@ -24,7 +24,7 @@ public class BoardManager : MonoBehaviour
     private int blueScore = 0;
     private int redScore = 0;
     private bool isGameOver = false;
-    private string statusMessage = "Click a Blue unit";
+    private string statusMessage = "青チームのキャラクターを動かしてください";
 
     void Start()
     {
@@ -173,7 +173,7 @@ public class BoardManager : MonoBehaviour
         }
         else
         {
-            statusMessage = "Click Red tile to Attack!";
+            statusMessage = "赤いタイルで攻撃";
         }
     }
 
@@ -183,7 +183,7 @@ public class BoardManager : MonoBehaviour
         bool isDefeated = target.TakeDamage(damage);
 
         Debug.Log($"攻撃！ {damage}ダメージ (相手の残りHP: {target.hp}/{target.maxHp}) ");
-        statusMessage = $"Hit! -{damage} HP (Left: {target.hp})";
+        statusMessage = $"攻撃! -{damage} HP (残り: {target.hp})";
 
         if (isDefeated)
         {
@@ -201,7 +201,7 @@ public class BoardManager : MonoBehaviour
             }
 
             Debug.Log($"撃破！ +{target.bountyPoints}ポイント獲得！");
-            statusMessage = $"Defeated! +{target.bountyPoints} pt";
+            statusMessage = $"撃破！ 撃破ポイント→ +{target.bountyPoints} pt";
         }
 
         selectedUnit.MarkAsActed();
@@ -246,7 +246,7 @@ public class BoardManager : MonoBehaviour
         if (currentTeam == 0)
         {
             currentTeam = 1;
-            statusMessage = "Red Turn";
+            statusMessage = "赤チームのターン";
         }
         else
         {
@@ -257,7 +257,7 @@ public class BoardManager : MonoBehaviour
             }
             currentTurn++;
             currentTeam = 0;
-            statusMessage = "Blue Turn";
+            statusMessage = "青チームのターン";
         }
 
         foreach (Unit u in allUnits)
@@ -276,15 +276,15 @@ public class BoardManager : MonoBehaviour
 
         if (blueScore > redScore)
         {
-            statusMessage = "BLUE WINS!";
+            statusMessage = "青チームの勝ち!";
         }
         else if (redScore > blueScore)
         {
-            statusMessage = "RED WIWS!";
+            statusMessage = "赤チームの勝ち!";
         }
         else
         {
-            statusMessage = "DRAW!";
+            statusMessage = "引き分け!";
         }
         Debug.Log($"試合終了！ 青:{blueScore}pt - 赤:{redScore}pt → {statusMessage}");
     }
@@ -306,25 +306,29 @@ public class BoardManager : MonoBehaviour
     void OnGUI()
     {
         GUIStyle titleStyle = new GUIStyle(GUI.skin.label);
-        titleStyle.fontSize = 20;
+        titleStyle.fontSize = 25;
         titleStyle.fontStyle = FontStyle.Bold;
 
         GUIStyle textStyle = new GUIStyle(GUI.skin.label);
         textStyle.fontSize = 20;
 
-        GUI.Box(new Rect(10, 10, 300, 200), "");
+        GUIStyle buttonStyle = new GUIStyle(GUI.skin.button);
+        buttonStyle.fontSize = 30;
+        buttonStyle.fontStyle = FontStyle.Bold;
+
+        GUI.Box(new Rect(10, 10, 500, 200), "");
 
         string turnLabel = isGameOver
             ? "GAME OVER"
-            : (currentTeam == 0 ? "BLUE TURN" : "RED TURN");
+            : (currentTeam == 0 ? "青チームのターン" : "赤チームのターン");
 
-        GUI.Label(new Rect(22, 18, 240, 32), $"Turn: {currentTurn} / {maxTurns}   [{turnLabel}]", titleStyle);
-        GUI.Label(new Rect(22, 55, 240, 28), $"Blue: {blueScore} pt   Red: {redScore} pt", textStyle);
-        GUI.Label(new Rect(22, 82, 240, 28), statusMessage, textStyle);
+        GUI.Label(new Rect(22, 18, 480, 32), $"ターン数: {currentTurn} / {maxTurns}   [{turnLabel}]", titleStyle);
+        GUI.Label(new Rect(22, 55, 380, 32), $"青チーム: {blueScore} pt   赤チーム: {redScore} pt", textStyle);
+        GUI.Label(new Rect(22, 90, 460, 32), statusMessage, textStyle);
 
         if (!isGameOver)
         {
-            if (GUI.Button(new Rect(22, 130, 280, 60), "End Turn!"))
+            if (GUI.Button(new Rect(100, 130, 300, 60), "ターン終了", buttonStyle))
             {
                 EndTurn();
             }
